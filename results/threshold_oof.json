@@ -1,0 +1,46 @@
+{
+  "fraud_rate_train": 0.001729,
+  "scale_pos_weight": 577.3,
+  "cv_pr_auc_mean": 0.8515,
+  "cv_pr_auc_std": 0.0229,
+  "oof_pr_auc": 0.8501,
+  "test_pr_auc": 0.8787,
+  "test_roc_auc": 0.9825,
+  "threshold_chosen_on_oof": 0.86,
+  "oof_f1_at_threshold": 0.8607,
+  "test_at_oof_threshold": {
+    "threshold": 0.86,
+    "precision": 0.8791,
+    "recall": 0.8163,
+    "f1": 0.8466,
+    "tp": 80,
+    "fp": 11,
+    "fn": 18,
+    "tn": 56853
+  },
+  "test_at_0.5": {
+    "threshold": 0.5,
+    "precision": 0.8469,
+    "recall": 0.8469,
+    "f1": 0.8469,
+    "tp": 83,
+    "fp": 15,
+    "fn": 15,
+    "tn": 56849
+  },
+  "old_test_tuned_threshold_for_reference": 0.96,
+  "test_at_old_0.99": {
+    "threshold": 0.99,
+    "precision": 0.9494,
+    "recall": 0.7653,
+    "f1": 0.8475,
+    "tp": 75,
+    "fp": 4,
+    "fn": 23,
+    "tn": 56860
+  },
+  "versions": {
+    "sklearn": "1.8.0",
+    "xgboost": "3.2.0"
+  }
+}

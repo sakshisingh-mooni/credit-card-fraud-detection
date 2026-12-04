@@ -77,17 +77,19 @@ Evaluated on a held-out 20% test split (56,962 transactions, 98 fraud cases).
 
 | Metric | Score |
 |---|---|
-| **PR-AUC** | **0.88** |
+| **PR-AUC** | **0.88** (5-fold CV on the training set: 0.85 ± 0.02) |
 | ROC-AUC | 0.98 |
-| Fraud recall | 79% |
-| Fraud precision | 95% |
-| Optimal threshold | 0.99 |
+| Fraud recall | 82% (80 of 98 frauds caught) |
+| Fraud precision | 88% (11 false alarms in 56,864 legitimate transactions) |
+| Decision threshold | 0.86 |
+
+Recall and precision are at the 0.86 threshold, which was chosen without touching the test set (see below). Reproduce with `python threshold_oof.py` (results in `results/threshold_oof.json`; scikit-learn 1.8, XGBoost 3.2).
 
 **Why PR-AUC over ROC-AUC?**
 With 0.17% fraud, a model that predicts "legitimate" for every transaction scores 99.8% accuracy and ROC-AUC ~0.5. PR-AUC is the right metric for severe class imbalance — it measures performance specifically on the positive (fraud) class.
 
-**Why threshold = 0.99?**
-`scale_pos_weight=577` tells XGBoost that missing a fraud costs 577× more than a false alarm. The model pushes fraud probabilities very high for suspicious transactions (often > 0.995). The threshold was tuned by maximising F1 on the precision-recall curve — 0.99 is where precision and recall trade off optimally for this model's output distribution, not a naive choice.
+**How the threshold was chosen (0.86)**
+`scale_pos_weight=577` makes the model's probabilities run high, so the default 0.5 is not the obvious cut-off. The threshold maximises F1 on **out-of-fold predictions from 5-fold CV on the training set only**; the test set is scored once, at the end. An earlier version (v2.0.0) picked 0.99 by sweeping F1 on the test set itself, which made its test precision/recall (95% / 79%) optimistic. F1 is nearly flat between 0.5 and 0.99 for this model (0.85 throughout), so the threshold is really a business choice: 0.99 trades recall (77%) for fewer false alarms (4).
 
 ---
 
@@ -129,7 +131,7 @@ curl https://sakshisingh2710-credit-card-fraud-detection.hf.space/info
 {
   "model_version": "2.0.0",
   "artifact": "fraud_pipeline.joblib",
-  "optimal_threshold": 0.99,
+  "optimal_threshold": 0.86,
   "feature_count": 30,
   "test_pr_auc": 0.8787,
   "test_roc_auc": 0.9825,
@@ -153,7 +155,7 @@ curl -X POST https://sakshisingh2710-credit-card-fraud-detection.hf.space/predic
   "fraud_probability": 0.000355,
   "prediction": 0,
   "label": "LEGITIMATE",
-  "threshold_used": 0.99,
+  "threshold_used": 0.86,
   "model_version": "2.0.0"
 }
 ```

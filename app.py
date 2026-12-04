@@ -125,7 +125,7 @@ def predict():
       "fraud_probability": 0.042,
       "prediction": 0,
       "label": "LEGITIMATE",
-      "threshold_used": 0.99,
+      "threshold_used": 0.86,
       "model_version": "2.0.0"
     }
     """
