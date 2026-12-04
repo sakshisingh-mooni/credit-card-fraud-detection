@@ -152,7 +152,7 @@ curl -X POST https://sakshisingh2710-credit-card-fraud-detection.hf.space/predic
 ```
 ```json
 {
-  "fraud_probability": 0.000355,
+  "fraud_probability": 0.000163,
   "prediction": 0,
   "label": "LEGITIMATE",
   "threshold_used": 0.86,
@@ -178,8 +178,8 @@ curl -X POST https://sakshisingh2710-credit-card-fraud-detection.hf.space/predic
 ```json
 {
   "results": [
-    {"index": 0, "fraud_probability": 0.000355, "prediction": 0, "label": "LEGITIMATE"},
-    {"index": 1, "fraud_probability": 0.000355, "prediction": 0, "label": "LEGITIMATE"}
+    {"index": 0, "fraud_probability": 0.000163, "prediction": 0, "label": "LEGITIMATE"},
+    {"index": 1, "fraud_probability": 0.000163, "prediction": 0, "label": "LEGITIMATE"}
   ],
   "total": 2,
   "processed": 2,
