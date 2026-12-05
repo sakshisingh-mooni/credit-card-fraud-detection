@@ -1,5 +1,7 @@
 # Credit Card Fraud Detection
 
+[![tests](https://github.com/sakshisingh-mooni/credit-card-fraud-detection/actions/workflows/tests.yml/badge.svg)](https://github.com/sakshisingh-mooni/credit-card-fraud-detection/actions/workflows/tests.yml)
+
 > XGBoost fraud classifier trained on 284,807 real transactions · deployed as a REST API on Hugging Face Spaces · PR-AUC 0.88 · ROC-AUC 0.98
 
 **Live API** → `https://sakshisingh2710-credit-card-fraud-detection.hf.space`
@@ -9,7 +11,7 @@
 
 ## What this project does
 
-Detects fraudulent credit card transactions in real time. Given 30 transaction features (28 PCA-anonymised + Time + Amount), the model returns a fraud probability and a binary label in under 100 ms.
+Detects fraudulent credit card transactions in real time. Given 30 transaction features (28 PCA-anonymised + Time + Amount), the model returns a fraud probability and a binary label. Scoring one transaction takes about 2–3 ms on a laptop CPU (median 2.4 ms over 200 calls, measured 5 Dec 2026); a call to the free-tier Space from India took about 1 s, almost all of it network.
 
 The dataset is the [MLG-ULB Credit Card Fraud dataset](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) — 284,807 European transactions from 2013, of which only 492 (0.17%) are fraud. The extreme class imbalance is the core technical challenge.
 
@@ -244,8 +246,11 @@ credit-card-fraud-detection/
 ├── .gitignore
 ├── requirements.txt                ← API runtime deps only
 ├── requirements-notebook.txt       ← training deps (pandas, shap, imbalanced-learn)
-├── SAVE_MODEL_CELL.py              ← paste as last notebook cell to export pipeline
-├── credit_card_fraud_detection_v2.ipynb
+├── credit_card_fraud_detection_v2.ipynb  ← training; its last code cell exports the pipeline
+├── threshold_oof.py                ← picks the threshold on out-of-fold predictions
+├── generate_fixtures.py            ← writes a stub model for the tests
+├── results/                        ← threshold_oof.json
+├── .github/workflows/tests.yml     ← runs the tests on every push
 ├── model/                          ← gitignored in GitHub; committed in HF Spaces repo
 │   ├── fraud_pipeline.joblib       ← sklearn Pipeline (ColumnTransformer + XGBClassifier)
 │   └── metadata.json               ← threshold, metrics, feature order
@@ -265,6 +270,16 @@ This project uses two separate git repos to manage the model artifact cleanly:
 | HF Spaces repo | Yes (committed) | Live deployment — Dockerfile copies `model/` into image |
 
 The `model/` directory is gitignored in the GitHub repo to avoid committing large binary files. The HF Spaces repo is a separate clone where `model/` is tracked and committed so the Dockerfile can copy it into the Docker image at build time.
+
+---
+
+## Limitations
+
+- **Old, anonymised data.** The transactions are from 2013 and 28 of the 30 features are PCA components. The model can't be checked against current fraud patterns, and SHAP points at V14, V17 and so on, not at anything an analyst could act on.
+- **Random split, not a time split.** Train and test are a stratified random 80/20 split. Testing on later transactions than the model was trained on would be the stricter check.
+- **It still misses fraud.** At the 0.86 threshold, 18 of the 98 test-set frauds get through.
+- **No monitoring.** The API doesn't track drift in incoming data or in its own scores.
+- **Free hosting.** The Space runs on the free CPU tier and sleeps when unused, so the first request after a pause is slow.
 
 ---
 

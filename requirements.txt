@@ -1,5 +1,5 @@
 # requirements.txt — Credit Card Fraud Detection API
-# Pin all versions for reproducible builds on Azure
+# Pin all versions for reproducible Docker builds
 # Verified on Python 3.12 (matches local Anaconda environment)
 #
 # IMPORTANT: This is the INFERENCE-ONLY requirements file.

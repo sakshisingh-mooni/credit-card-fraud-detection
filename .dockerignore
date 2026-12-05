@@ -24,7 +24,6 @@ __pycache__/
 
 # ── Test and training scripts ─────────────────────────────────────────────────
 tests/
-SAVE_MODEL_CELL.py
 generate_fixtures.py
 requirements-notebook.txt
 
